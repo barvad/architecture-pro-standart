@@ -1,0 +1,112 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Container Diagram: Bank "Standard"
+
+Person(customer, "Customer", "Individual client of the bank")
+Person(employee, "Bank Employee", "Branch or back-office employee")
+
+System_Boundary(bank_systems, "Bank Systems") {
+    Container(website_app, "Bank Website", "PHP + React.js", "Displays marketing information, accepts deposit/loan applications")
+    
+    ContainerDb(website_db, "Website Database", "MySQL", "Stores website data and applications")
+    
+    Container(internet_bank_ui, "Internet Banking (UI)", "ASP.NET MVC 4.5", "Web interface for customers to open deposits/loans")
+    
+    Container(internet_bank_api, "Internet Banking (API)", ".NET Framework 4.5", "Internet banking business logic")
+    
+    ContainerDb(internet_bank_db, "Internet Banking Database", "MS SQL Server", "Stores session data and caches")
+    
+    Container(abs_client, "ABS (Client Application)", "Delphi", "Desktop application for employees")
+    
+    ContainerDb(abs_db, "ABS Database", "Oracle", "Core bank database")
+    
+    Container(call_center_ui, "Call Center (UI)", "React.js", "Web interface for operators")
+    
+    Container(call_center_api, "Call Center (API)", "Java Spring Boot", "Microservices for call processing")
+    
+    ContainerDb(call_center_db, "Call Center Database", "PostgreSQL", "Stores customer and call data")
+    
+    Container(loan_pipeline_app, "Loan Pipeline", "Camunda BPM", "Processes loan applications")
+    
+    ContainerDb(loan_pipeline_db, "Loan Pipeline Database", "Oracle", "Stores processes and applications")
+    
+    Container(scoring_service, "Scoring Service", "Python Flask", "REST API for credit scoring")
+    
+    ContainerDb(scoring_db, "Scoring Database", "PostgreSQL", "Stores models and scoring results")
+    
+    Container(api_gateway, "API Gateway", "Nginx/Kong", "API routing and access control - entry point for all external requests")
+    
+    Container(message_queue, "Message Queue", "Apache Kafka", "Asynchronous application processing")
+    
+    Container(rates_service, "Rates Service", "Java/.NET", "Centralized deposit/loan rates management")
+    
+    ContainerDb(rates_db, "Rates Database", "MS SQL Server", "Stores current product rates")
+    
+    Container(application_service, "Application Service", "Java Spring Boot", "Processes deposit/loan applications")
+    
+    Container(notification_service, "Notification Service", "Java/.NET", "Unified SMS notification service")
+    
+    ContainerDb(application_db, "Application Database", "MS SQL Server", "Stores customer applications")
+}
+
+System_Ext(partner_call_center, "Partner Call Center System", "External system")
+System_Ext(credit_bureau, "Credit Bureau", "REST API")
+System_Ext(telecom_operator, "Telecom Operator", "SMS gateway")
+System_Ext(mobile_app, "Mobile Banking App", "iOS/Android application")
+
+Rel(customer, api_gateway, "Accesses banking services through gateway", "HTTPS")
+Rel(mobile_app, api_gateway, "Accesses banking APIs through gateway", "HTTPS")
+
+Rel(employee, abs_client, "Works with customers, processes documents")
+Rel(employee, call_center_ui, "Receives calls, processes applications", "HTTPS")
+
+Rel(website_app, website_db, "Reads/writes static data", "JDBC")
+Rel(website_app, api_gateway, "Calls backend APIs for dynamic data", "HTTPS")
+
+Rel(internet_bank_ui, internet_bank_api, "Calls legacy API", "HTTPS")
+Rel(internet_bank_api, internet_bank_db, "Reads/writes session data", "ADO.NET")
+Rel(internet_bank_api, api_gateway, "Calls new services through gateway", "HTTPS")
+
+Rel(api_gateway, rates_service, "Proxies rate requests", "HTTPS")
+Rel(api_gateway, scoring_service, "Proxies scoring requests", "HTTPS")
+Rel(api_gateway, application_service, "Proxies application requests", "HTTPS")
+Rel(api_gateway, notification_service, "Proxies notification requests", "HTTPS")
+Rel(api_gateway, call_center_api, "Proxies call center API requests", "HTTPS")
+Rel(api_gateway, message_queue, "Proxies async requests to queue", "HTTPS")
+
+Rel(abs_client, abs_db, "Reads/writes data", "PL-SQL")
+Rel(abs_db, message_queue, "Publishes events (via triggers)", "Kafka Connect")
+
+Rel(call_center_ui, call_center_api, "Calls API", "HTTPS")
+Rel(call_center_api, call_center_db, "Reads/writes data", "JDBC")
+Rel(call_center_api, application_service, "Gets application details (direct)", "REST/HTTPS")
+Rel(call_center_api, partner_call_center, "Synchronizes data", "SFTP/API")
+
+Rel(loan_pipeline_app, loan_pipeline_db, "Reads/writes processes", "JDBC")
+Rel(loan_pipeline_app, scoring_service, "Requests customer scoring (direct)", "REST/HTTPS")
+Rel(loan_pipeline_app, message_queue, "Receives applications from queue", "Kafka Protocol")
+Rel(loan_pipeline_app, notification_service, "Requests status notifications (direct)", "REST/HTTPS")
+
+Rel(scoring_service, scoring_db, "Reads/writes data", "SQLAlchemy")
+Rel(scoring_service, credit_bureau, "Requests credit histories (direct)", "REST/HTTPS")
+Rel(scoring_service, abs_db, "Gets customer data (read-only)", "ODBC")
+
+Rel(message_queue, loan_pipeline_app, "Delivers loan applications", "Kafka Protocol")
+Rel(message_queue, call_center_api, "Notifies about new applications", "Kafka Protocol")
+Rel(application_service, message_queue, "Publishes applications for async processing", "Kafka Protocol")
+
+Rel(rates_service, rates_db, "Reads/writes data", "Entity Framework/JDBC")
+Rel(rates_service, abs_db, "Synchronizes rates with ABS (read-only)", "ODBC")
+
+Rel(application_service, application_db, "Reads/writes application data", "JDBC")
+Rel(application_service, call_center_api, "Notifies about new applications (direct)", "REST/HTTPS")
+
+Rel(notification_service, telecom_operator, "Sends SMS notifications", "SOAP/HTTPS")
+Rel(notification_service, abs_db, "Reads customer phone numbers", "ODBC")
+Rel(notification_service, call_center_api, "Logs notification status (direct)", "REST/HTTPS")
+
+Rel(loan_pipeline_app, abs_db, "Updates loan statuses", "ODBC")
+Rel(application_service, abs_db, "Creates deposit applications", "ODBC")
+
+@enduml
