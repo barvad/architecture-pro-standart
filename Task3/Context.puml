@@ -1,0 +1,51 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title Context Diagram: Bank "Standard"
+
+Person(customer, "Customer", "Individual client of the bank")
+Person(branch_employee, "Branch Employee", "Front-office manager working in bank branch")
+Person(back_office_employee, "Back Office Employee", "Back-office manager processing deposits and loans")
+Person(call_center_operator, "Call Center Operator", "Employee of bank or partner call center")
+Person(it_admin, "IT Administrator", "Bank IT department employee")
+
+System(internet_bank, "Internet Banking", "Web application for online customer service")
+System(website, "Bank Website", "Corporate website with product information")
+System(abs, "Automated Banking System", "Core system for transaction accounting and bookkeeping")
+System(call_center_system, "Call Center System", "CRM system for handling customer calls")
+System(loan_pipeline, "Loan Pipeline System", "BPM system for processing loan applications")
+System(scoring_system, "Credit Scoring System", "Machine learning service for creditworthiness assessment")
+
+System_Ext(partner_call_center, "Partner Call Center System", "External partner call center system")
+System_Ext(credit_bureau, "Credit Bureau", "External credit history provider")
+System_Ext(telecom_operator, "Telecom Operator", "External SMS gateway provider")
+
+Rel(customer, internet_bank, "Opens deposits/loans, makes payments")
+Rel(customer, website, "Views information, submits applications")
+Rel(customer, call_center_operator, "Consults on products")
+
+Rel(branch_employee, abs, "Works with customers, processes documents")
+Rel(back_office_employee, abs, "Processes applications, maintains records")
+Rel(back_office_employee, loan_pipeline, "Processes loan applications")
+
+Rel(call_center_operator, call_center_system, "Handles customer calls")
+Rel(call_center_operator, partner_call_center, "Uses for call processing")
+
+Rel(it_admin, internet_bank, "Maintains and develops")
+Rel(it_admin, website, "Maintains and develops")
+Rel(it_admin, abs, "Maintains and develops")
+
+Rel(internet_bank, abs, "Exchanges account and transaction data")
+Rel(website, call_center_system, "Transfers customer applications")
+Rel(internet_bank, call_center_system, "Transfers customer applications")
+Rel(call_center_system, partner_call_center, "Synchronizes scripts and data")
+
+Rel(loan_pipeline, abs, "Receives applications and updates statuses")
+Rel(loan_pipeline, scoring_system, "Requests customer scoring")
+Rel(scoring_system, credit_bureau, "Requests credit histories")
+Rel(scoring_system, abs, "Retrieves customer data")
+
+Rel(abs, telecom_operator, "Sends SMS notifications")
+Rel(internet_bank, telecom_operator, "Sends SMS for operation confirmation")
+
+@enduml

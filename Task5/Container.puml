@@ -1,0 +1,65 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Container Diagram: Online Credit Application System
+
+Person(customer, "Customer", "Submits loan application")
+Person(employee, "Bank Employee", "Processes applications")
+
+System_Boundary(bank_systems, "Bank Systems") {
+    Container(website_app, "Bank Website", "PHP + React.js", "Loan application form")
+    
+    Container(internet_bank_app, "Internet Banking", "ASP.NET MVC 4.5", "Loan application interface")
+    
+    Container(application_api, "Application API", "Java Spring Boot", "Processes loan applications")
+    
+    ContainerDb(application_db, "Application Database", "MS SQL Server", "Stores loan application data")
+    
+    Container(scoring_api, "Scoring API", "Python Flask", "REST API for scoring calculation")
+    
+    ContainerDb(scoring_db, "Scoring Database", "PostgreSQL", "Stores models and results")
+    
+    Container(loan_pipeline_app, "Loan Pipeline", "Camunda BPM", "Manages loan processes")
+    
+    ContainerDb(loan_pipeline_db, "Pipeline Database", "Oracle", "Stores processes and applications")
+    
+    Container(message_queue, "Message Queue", "Apache Kafka", "Asynchronous application processing")
+    
+    Container(cache_service, "Cache Service", "Redis", "Caches pre-approved offers")
+    
+    Container(api_gateway, "API Gateway", "Nginx/Kong", "Routes API requests")
+}
+
+System_Ext(credit_bureau_api, "Credit Bureau API", "External REST API")
+System_Ext(abs_system, "ABS", "Automated banking system")
+System_Ext(notification_service, "Notification Service", "Sends SMS notifications")
+
+Rel(customer, website_app, "Fills application form", "HTTPS")
+Rel(customer, internet_bank_app, "Submits application via internet banking", "HTTPS")
+
+Rel(website_app, api_gateway, "Sends application via API", "HTTPS")
+Rel(internet_bank_app, api_gateway, "Sends application via API", "HTTPS")
+
+Rel(api_gateway, application_api, "Routes application requests", "HTTPS")
+Rel(api_gateway, scoring_api, "Routes scoring requests", "HTTPS")
+
+Rel(application_api, application_db, "Saves application data", "JDBC")
+Rel(application_api, message_queue, "Puts application in queue", "Kafka Protocol")
+Rel(application_api, cache_service, "Checks pre-approved offers", "Redis Protocol")
+
+Rel(message_queue, loan_pipeline_app, "Delivers applications for processing", "Kafka Protocol")
+Rel(message_queue, scoring_api, "Delivers scoring requests", "Kafka Protocol")
+
+Rel(scoring_api, scoring_db, "Stores scoring results", "SQLAlchemy")
+Rel(scoring_api, credit_bureau_api, "Requests credit histories", "REST/HTTPS")
+Rel(scoring_api, abs_system, "Gets customer data", "ODBC")
+
+Rel(loan_pipeline_app, loan_pipeline_db, "Manages processes", "JDBC")
+Rel(loan_pipeline_app, abs_system, "Creates and updates applications", "ODBC")
+Rel(loan_pipeline_app, notification_service, "Requests notifications", "REST/HTTPS")
+
+Rel(cache_service, scoring_api, "Requests updated scorings", "REST/HTTPS")
+
+Rel(employee, abs_system, "Works with applications in ABS")
+
+@enduml

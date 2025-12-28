@@ -1,0 +1,43 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title Context Diagram: Online Credit Application System
+
+Person(customer, "Customer", "Individual applying for a loan")
+Person(branch_employee, "Branch Employee", "Continues processing of pre-approved application")
+
+System(website, "Bank Website", "Accepts loan applications from new customers")
+System(internet_bank, "Internet Banking", "Shows pre-approved offers and accepts applications")
+System(application_service, "Application Service", "Processes loan applications")
+System(scoring_system, "Scoring System", "Calculates credit scoring")
+System(loan_pipeline, "Loan Pipeline", "Processes and manages loan applications")
+System(abs, "ABS", "Core banking system")
+System(notification_service, "Notification Service", "Sends SMS to customers")
+
+System_Ext(credit_bureau, "Credit Bureau", "External credit history provider")
+System_Ext(telecom_operator, "Telecom Operator", "SMS gateway provider")
+System_Ext(call_center, "Call Center", "Consult customers on applications")
+
+Rel(customer, website, "Submits loan application")
+Rel(customer, internet_bank, "Views pre-approved offers and submits application")
+
+Rel(website, application_service, "Transfers application data")
+Rel(internet_bank, application_service, "Transfers application data")
+
+Rel(application_service, scoring_system, "Requests scoring calculation")
+Rel(application_service, credit_bureau, "Requests credit history")
+
+Rel(scoring_system, credit_bureau, "Gets credit history data")
+Rel(scoring_system, abs, "Gets customer data")
+
+Rel(application_service, loan_pipeline, "Transfers application for processing")
+Rel(loan_pipeline, abs, "Creates and updates applications")
+Rel(loan_pipeline, notification_service, "Requests notifications")
+
+Rel(notification_service, telecom_operator, "Sends SMS")
+
+Rel(branch_employee, abs, "Continues application processing")
+
+Rel(application_service, call_center, "Notifies about new application")
+
+@enduml
